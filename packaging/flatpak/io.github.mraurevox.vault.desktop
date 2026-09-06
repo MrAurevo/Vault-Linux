@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Vault
+Comment=Steam save backup
+Exec=mraurevox-vault
+Icon=io.github.mraurevox.vault
+Terminal=false
+Type=Application
+Categories=Utility;
+StartupNotify=true

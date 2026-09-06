@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PYTHONPATH="/app/share/vault:/app/share/suite_common${PYTHONPATH:+:$PYTHONPATH}"
+cd /app/share/vault
+exec python3 /app/share/vault/main.py "$@"

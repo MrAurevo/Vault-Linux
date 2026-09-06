@@ -1,0 +1,43 @@
+{
+  "app-id": "io.github.mraurevox.vault",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "49",
+  "sdk": "org.gnome.Sdk",
+  "command": "mraurevox-vault",
+  "finish-args": [
+    "--share=ipc",
+    "--share=network",
+    "--socket=fallback-x11",
+    "--socket=wayland",
+    "--device=dri",
+    "--filesystem=home",
+    "--filesystem=xdg-config/Mr-Aurevo-X:create",
+    "--talk-name=org.freedesktop.Flatpak"
+  ],
+  "modules": [
+    {
+      "name": "vault",
+      "buildsystem": "simple",
+      "build-commands": [
+        "install -d ${FLATPAK_DEST}/share/vault ${FLATPAK_DEST}/share/suite_common",
+        "cp -a main.py VERSION core ui ui_kit ${FLATPAK_DEST}/share/vault/",
+        "cp -a suite_common/. ${FLATPAK_DEST}/share/suite_common/",
+        "install -Dm755 packaging/flatpak/mraurevox-vault.in ${FLATPAK_DEST}/bin/mraurevox-vault",
+        "install -Dm644 packaging/flatpak/io.github.mraurevox.vault.desktop ${FLATPAK_DEST}/share/applications/io.github.mraurevox.vault.desktop",
+        "install -Dm644 packaging/flatpak/io.github.mraurevox.vault.metainfo.xml ${FLATPAK_DEST}/share/metainfo/io.github.mraurevox.vault.metainfo.xml",
+        "install -Dm644 packaging/flatpak/io.github.mraurevox.vault.png ${FLATPAK_DEST}/share/icons/hicolor/128x128/apps/io.github.mraurevox.vault.png"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "."
+        },
+        {
+          "type": "dir",
+          "path": "../../infra/suite_common",
+          "dest": "suite_common"
+        }
+      ]
+    }
+  ]
+}
