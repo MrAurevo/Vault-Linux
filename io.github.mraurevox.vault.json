@@ -12,13 +12,15 @@
     "--device=dri",
     "--filesystem=home",
     "--filesystem=xdg-config/Mr-Aurevo-X:create",
-    "--talk-name=org.freedesktop.Flatpak"
+    "--talk-name=org.freedesktop.Flatpak",
+    "--filesystem=xdg-data/Steam:ro"
   ],
   "modules": [
     {
       "name": "vault",
       "buildsystem": "simple",
       "build-commands": [
+        "find . -type d -name __pycache__ -prune -exec rm -rf {} +",
         "install -d ${FLATPAK_DEST}/share/vault ${FLATPAK_DEST}/share/suite_common",
         "cp -a main.py VERSION core ui ui_kit ${FLATPAK_DEST}/share/vault/",
         "cp -a suite_common/. ${FLATPAK_DEST}/share/suite_common/",

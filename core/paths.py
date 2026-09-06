@@ -16,3 +16,10 @@ def config_dir() -> Path:
 
 def settings_path() -> Path:
     return config_dir() / "settings.json"
+
+
+def data_dir() -> Path:
+    base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    path = base / "Mr-Aurevo-X" / "linux-flatpak-suite" / APP_SLUG
+    path.mkdir(parents=True, exist_ok=True)
+    return path

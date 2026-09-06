@@ -3,13 +3,18 @@ from __future__ import annotations
 from suite_common.i18n_base import set_language as _set, language as _lang, t as _t
 
 _STRINGS: dict[str, dict[str, str]] = {
-    "page_main": {"fr": "Accueil", "en": "Home"},
-    "page_extract": {"fr": "Extraire", "en": "Extract"},
-    "page_sync": {"fr": "Synchroniser", "en": "Sync"},
-    "page_hub": {"fr": "Hub", "en": "Hub"},
     "page_saves": {"fr": "Sauvegardes", "en": "Saves"},
-    "page_mods": {"fr": "Mods", "en": "Mods"},
-
+    "vault_intro": {
+        "fr": "Backup zip horodaté des dossiers de save détectés (BG3, Skyrim SE, Elden Ring).",
+        "en": "Timestamped zip backup for detected save folders (BG3, Skyrim SE, Elden Ring).",
+    },
+    "no_saves": {"fr": "Aucune save détectée", "en": "No saves detected"},
+    "backup": {"fr": "Sauvegarder", "en": "Backup"},
+    "restore": {"fr": "Restaurer vers…", "en": "Restore to…"},
+    "pick_game": {"fr": "Sélectionnez un jeu.", "en": "Select a game."},
+    "pick_backup": {"fr": "Sélectionnez une archive.", "en": "Select a backup archive."},
+    "backups_label": {"fr": "Archives récentes", "en": "Recent backups"},
+    "restored_to": {"fr": "Restauré vers {path}", "en": "Restored to {path}"},
 }
 
 
