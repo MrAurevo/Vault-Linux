@@ -8,7 +8,7 @@ from gi.repository import Adw, GLib, Gtk
 
 from core import i18n
 from core.backup import create_backup, list_backups, restore_backup, sha256
-from core.saves import list_targets
+from core.saves import add_custom_target, list_targets
 from suite_common.compat import select_folder
 
 
@@ -28,8 +28,15 @@ class SavesPage(Gtk.Box):
         intro.set_xalign(0)
         self.append(intro)
 
+        howto = Gtk.Label(label=i18n.t("saves_howto"))
+        howto.set_wrap(True)
+        howto.set_xalign(0)
+        howto.add_css_class("dim-label")
+        self.append(howto)
+
         self._games_list = Gtk.ListBox()
         self._games_list.add_css_class("boxed-list")
+        self._games_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self._games_list.connect("row-selected", self._on_game_selected)
         self._refresh_games()
         self.append(self._games_list)
@@ -40,8 +47,11 @@ class SavesPage(Gtk.Box):
         backup_btn.connect("clicked", self._backup)
         restore_btn = Gtk.Button(label=i18n.t("restore"))
         restore_btn.connect("clicked", self._restore)
+        add_btn = Gtk.Button(label=i18n.t("add_folder"))
+        add_btn.connect("clicked", self._add_folder)
         actions.append(backup_btn)
         actions.append(restore_btn)
+        actions.append(add_btn)
         self.append(actions)
 
         self._status = Gtk.Label(label="")
@@ -54,8 +64,17 @@ class SavesPage(Gtk.Box):
         self.append(backups_label)
         self._backups_list = Gtk.ListBox()
         self._backups_list.add_css_class("boxed-list")
+        self._backups_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self._backups_list.connect("row-selected", self._on_backup_selected)
         self._refresh_backups()
         self.append(self._backups_list)
+
+    def _on_backup_selected(self, _list: Gtk.ListBox, row: Gtk.ListBoxRow | None) -> None:
+        if row is None:
+            return
+        archive = getattr(row, "backup_path", None)
+        if isinstance(archive, Path):
+            self._status.set_text(i18n.t("backup_selected", name=archive.name))
 
     def _targets(self):
         return {t.game_id: t for t in self._targets_list}
@@ -117,6 +136,17 @@ class SavesPage(Gtk.Box):
             try:
                 restore_backup(archive, dest)
                 self._status.set_text(i18n.t("restored_to", path=str(dest)))
+            except Exception as exc:  # noqa: BLE001
+                self._status.set_text(str(exc))
+
+        select_folder(self._window, on_path)
+
+    def _add_folder(self, _btn: Gtk.Button) -> None:
+        def on_path(dest: Path) -> None:
+            try:
+                target = add_custom_target(dest.name, dest)
+                self._refresh_games()
+                self._status.set_text(i18n.t("folder_added", name=target.name))
             except Exception as exc:  # noqa: BLE001
                 self._status.set_text(str(exc))
 
