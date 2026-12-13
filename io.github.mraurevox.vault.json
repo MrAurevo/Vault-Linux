@@ -12,7 +12,6 @@
     "--device=dri",
     "--filesystem=home",
     "--filesystem=xdg-config/Mr-Aurevo-X:create",
-    "--talk-name=org.freedesktop.Flatpak",
     "--filesystem=xdg-data/Steam:ro",
     "--filesystem=/run/media:ro",
     "--filesystem=/mnt:ro",
