@@ -27,6 +27,22 @@ flatpak run io.github.mraurevox.vault
 ```
 
 
+## Permissions
+
+The Flatpak asks for:
+
+| Access | Why |
+| --- | --- |
+| Home folder (`home`) | Find save folders; store backups and snapshots. |
+| `~/.config/Mr-Aurevo-X` | Settings. |
+| **Write** to `~/.local/share/Steam`, `~/.steam`, Flatpak Steam data (`~/.var/app/com.valvesoftware.Steam/data/Steam` and `.local/share/Steam`) | Restore saves into Proton prefixes. |
+| **Write** to `/run/media` | Steam libraries and save folders on external drives. |
+| Read-only `/mnt`, `/media` | Libraries mounted there are listed but not changed. |
+| Network | Only the opt-in update check (see Privacy). |
+
+Vault restores saves to their original folders, which are often Proton prefixes inside Steam libraries or folders on an external drive, so it needs write access to them. Each restore asks for confirmation first and zips the current files (`-pre-restore`) before writing. If a folder is not writable (`/mnt`, `/media`, a read-only drive), the app says so before touching anything.
+No `host` access.
+
 ## Build from source
 
 You need `flatpak`, `flatpak-builder`, the GNOME 51 SDK and Python 3.11+ (for the tests).

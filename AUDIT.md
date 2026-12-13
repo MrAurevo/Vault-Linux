@@ -30,4 +30,19 @@ Dépôt autonome tiré de `apps/vault` du monorepo `linux-flatpak-suite` (branch
 - Deux sauvegardes/snapshots dans la même seconde s'écrasaient ou plantaient.
 - Erreur de snapshot : thread mort sans message.
 
-**Reste** : dans le Flatpak, `xdg-data/Steam` et `/run/media` sont en lecture seule, donc une restauration vers un prefix Proton (cibles Skyrim/Elden Ring sous `steamapps/compatdata`) échouera ; Le manifest monte `xdg-data/Steam:ro` et `/run/media:ro` : vérifié dans le sandbox, ces dossiers sont en lecture seule. Passer ces montages en écriture élargit le sandbox ; non modifié, décision produit à prendre.
+## 1.2.1 — accès en écriture (décision de l'utilisateur, 2026-12-13)
+
+- Manifest : `xdg-data/Steam`, `~/.steam`, `~/.var/app/com.valvesoftware.Steam/data/Steam`,
+  `~/.var/app/com.valvesoftware.Steam/.local/share/Steam` et `/run/media` passent en écriture (plus `:ro`) :
+  la restauration vers un prefix Proton (Skyrim, Elden Ring sous `steamapps/compatdata`) ou un disque externe
+  fonctionne dans le Flatpak. `/mnt` et `/media` restent `:ro`. Pas de `host` ajouté ; `home` était déjà présent.
+- Avant toute écriture, chaque cible est vérifiée (`suite_common/write_access.py`) : un chemin refusé donne un
+  message clair (« Rien n'a été restauré : Vault n'a pas le droit d'écrire dans … ») avant la création de
+  l'archive `pre-restore` et de tout fichier. Un chemin non exposé qui tombe sur le tmpfs du sandbox est refusé
+  aussi (sinon l'écriture « réussissait » et disparaissait à la fermeture).
+- Confirmation avant chaque restauration (archive avec manifeste ou ancienne archive) : déjà présente, désormais
+  couverte par des tests. Les pages Versions, Configs et Manette ne font que copier vers le dossier de Vault.
+- **Test réel** dans le Flatpak installé : sauvegarde puis restauration de fausses saves dans
+  `steamapps/common/_claude_test_vault/` sous `~/.local/share/Steam`, via `~/.steam/root`, et dans la bibliothèque
+  `/run/media/mraurevox/Linux/SteamLibrary` (archives écrites dans le dossier de test, pas dans les vraies
+  sauvegardes) ; `/mnt` et `/media` → message clair. Dossiers de test supprimés ensuite.
