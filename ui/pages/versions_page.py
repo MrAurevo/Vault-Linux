@@ -60,12 +60,17 @@ class VersionsPage(Gtk.Box):
             return
         label = self._source.name.replace(" ", "-").lower()
 
+        source = self._source
+
         def work() -> str:
-            dest = create_snapshot(label, self._source)
-            return str(dest)
+            try:
+                dest = create_snapshot(label, source)
+            except Exception as exc:  # noqa: BLE001
+                return i18n.t("error", message=str(exc))
+            return i18n.t("snapshot_done", path=str(dest))
 
         def done(result: str) -> None:
-            self._status.set_text(i18n.t("snapshot_done", path=result))
+            self._status.set_text(result)
             self._refresh()
 
         def thread_main() -> None:

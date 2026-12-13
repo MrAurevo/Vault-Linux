@@ -7,9 +7,9 @@ from pathlib import Path
 from gi.repository import Adw, GLib, Gtk
 
 from core import i18n
-from core.backup import create_backup, list_backups, restore_backup, sha256
+from core.backup import create_backup, list_backups, restore_backup, restore_targets, sha256
 from core.saves import add_custom_target, list_targets
-from suite_common.compat import select_folder
+from suite_common.compat import confirm_destructive, select_folder
 
 
 class SavesPage(Gtk.Box):
@@ -132,14 +132,41 @@ class SavesPage(Gtk.Box):
         if not isinstance(archive, Path):
             return
 
-        def on_path(dest: Path) -> None:
-            try:
-                restore_backup(archive, dest)
-                self._status.set_text(i18n.t("restored_to", path=str(dest)))
-            except Exception as exc:  # noqa: BLE001
-                self._status.set_text(str(exc))
+        targets = restore_targets(archive)
+        if targets:
+            self._confirm_restore(archive, None, targets)
+        else:
+            # Legacy archive (no manifest): ask where to extract it.
+            select_folder(self._window, lambda dest: self._confirm_restore(archive, dest, [dest]))
 
-        select_folder(self._window, on_path)
+    def _confirm_restore(self, archive: Path, destination: Path | None, targets: list[Path]) -> None:
+        confirm_destructive(
+            self._window,
+            i18n.t("confirm_restore_title"),
+            i18n.t(
+                "confirm_restore_body",
+                archive=archive.name,
+                paths="\n".join(str(p) for p in targets),
+            ),
+            i18n.t("restore_confirm_btn"),
+            lambda: self._do_restore(archive, destination, targets),
+            cancel_label=i18n.t("cancel"),
+        )
+
+    def _do_restore(self, archive: Path, destination: Path | None, targets: list[Path]) -> None:
+        def work() -> None:
+            try:
+                safety = restore_backup(archive, destination)
+                if safety is not None:
+                    message = i18n.t("restored_safety", name=safety.name)
+                else:
+                    message = i18n.t("restored_to", path=", ".join(str(p) for p in targets))
+                GLib.idle_add(self._status.set_text, message)
+                GLib.idle_add(self._refresh_backups)
+            except Exception as exc:  # noqa: BLE001
+                GLib.idle_add(self._status.set_text, i18n.t("error", message=str(exc)))
+
+        threading.Thread(target=work, daemon=True).start()
 
     def _add_folder(self, _btn: Gtk.Button) -> None:
         def on_path(dest: Path) -> None:
