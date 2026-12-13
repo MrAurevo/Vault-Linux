@@ -1,5 +1,7 @@
 # Vault
 
+> **Beta** — this app is still in beta: expect bugs and changes. Please report issues.
+
 Back up and restore game saves, with snapshots you can roll back to.
 
 [![Latest release](https://img.shields.io/github/v/release/Mr-Aurevo-X/Vault-Linux?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/Vault-Linux/releases)
