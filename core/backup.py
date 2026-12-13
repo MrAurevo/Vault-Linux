@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 from core.paths import data_dir
+from suite_common.write_access import check_writable, denied_path, is_write_denied
 
 MANIFEST_NAME = ".vault-manifest.json"
 
@@ -129,6 +130,10 @@ def restore_backup(archive: Path, destination: Path | None = None, *, safety_bac
         mapping = {}
         existing = (destination,) if destination.exists() and any(destination.iterdir()) else ()
         label = archive.stem
+    # Every target must be writable before anything is archived or written:
+    # a read-only mount fails here, with a clear error and nothing half-restored.
+    for target in (mapping.values() if destination is None else (destination,)):
+        check_writable(target)
     safety: Path | None = None
     if safety_backup and existing:
         safety = create_backup(f"{label}-pre-restore", existing)
@@ -152,3 +157,12 @@ def restore_backup(archive: Path, destination: Path | None = None, *, safety_bac
             original.mkdir(parents=True, exist_ok=True)
             _extract_member(zf, member, _safe_member_target(original, rest))
     return safety
+
+
+def describe_error(exc: BaseException) -> str:
+    """User-facing text for a failed restore (clear wording when writing is refused)."""
+    from core import i18n
+
+    if is_write_denied(exc):
+        return i18n.t("write_denied", path=denied_path(exc))
+    return i18n.t("error", message=str(exc))

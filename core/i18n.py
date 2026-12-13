@@ -63,6 +63,10 @@ _STRINGS: dict[str, dict[str, str]] = {
     },
     "backed_up": {"fr": "Sauvegardé vers {path}", "en": "Backed up to {path}"},
     "error": {"fr": "Erreur : {message}", "en": "Error: {message}"},
+    "write_denied": {
+        "fr": "Rien n'a été restauré : Vault n'a pas le droit d'écrire dans {path}. Le Flatpak autorise l'écriture dans votre dossier personnel, les dossiers Steam (~/.local/share/Steam, ~/.steam, Steam Flatpak) et /run/media ; /mnt et /media restent en lecture seule. Vérifiez aussi que le disque est monté en écriture.",
+        "en": "Nothing was restored: Vault may not write to {path}. The Flatpak can write to your home folder, the Steam folders (~/.local/share/Steam, ~/.steam, Flatpak Steam) and /run/media; /mnt and /media stay read-only. Also check that the drive is mounted read-write.",
+    },
 }
 
 

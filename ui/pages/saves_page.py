@@ -7,7 +7,7 @@ from pathlib import Path
 from gi.repository import Adw, GLib, Gtk
 
 from core import i18n
-from core.backup import create_backup, list_backups, restore_backup, restore_targets, sha256
+from core.backup import create_backup, describe_error, list_backups, restore_backup, restore_targets, sha256
 from core.saves import add_custom_target, list_targets
 from suite_common.compat import confirm_destructive, select_folder
 
@@ -164,7 +164,7 @@ class SavesPage(Gtk.Box):
                 GLib.idle_add(self._status.set_text, message)
                 GLib.idle_add(self._refresh_backups)
             except Exception as exc:  # noqa: BLE001
-                GLib.idle_add(self._status.set_text, i18n.t("error", message=str(exc)))
+                GLib.idle_add(self._status.set_text, describe_error(exc))
 
         threading.Thread(target=work, daemon=True).start()
 
