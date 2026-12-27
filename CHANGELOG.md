@@ -1,5 +1,9 @@
 # Changelog — Vault
 
+## Unreleased
+
+- A folder added by hand no longer disappears from the list after changing page or language.
+
 ## 1.2.1 — 2026-12-13
 
 - Steam folders (`~/.local/share/Steam`, `~/.steam`, Flatpak Steam data) and removable drives under `/run/media` are now writable from the Flatpak, so restoring saves into a Proton prefix or onto an external drive works there (it failed before with a read-only error). Each restore still asks for confirmation and archives the current files first (`-pre-restore`).
