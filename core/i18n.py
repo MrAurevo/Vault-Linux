@@ -9,8 +9,8 @@ _STRINGS: dict[str, dict[str, str]] = {
         "en": "Local backup of save folders (timestamped zip). Does not delete anything on Steam — copy only.",
     },
     "saves_howto": {
-        "fr": "① Sélectionne un jeu (liste connue ou « Ajouter un dossier »). ② Sauvegarder → archive dans ~/.config/Mr-Aurevo-X/vault/. ③ Restaurer → choisis une archive puis le dossier cible.",
-        "en": "① Select a game (known list or Add folder). ② Backup → archive in ~/.config/Mr-Aurevo-X/vault/. ③ Restore → pick archive then target folder.",
+        "fr": "① Sélectionne un jeu (liste connue ou « Ajouter un dossier »). ② Sauvegarder → archive dans ~/.var/app/io.github.mraurevox.vault/data/Mr-Aurevo-X/linux-flatpak-suite/vault/backups/. ③ Restaurer → choisis une archive puis le dossier cible.",
+        "en": "① Select a game (known list or Add folder). ② Backup → archive in ~/.var/app/io.github.mraurevox.vault/data/Mr-Aurevo-X/linux-flatpak-suite/vault/backups/. ③ Restore → pick archive then target folder.",
     },
     "no_saves": {
         "fr": "Aucune save connue trouvée — utilise « Ajouter un dossier » pour pointer vers ton dossier de saves.",

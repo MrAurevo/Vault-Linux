@@ -104,3 +104,16 @@ def test_snapshot_rejects_bad_label(tmp_path: Path) -> None:
     src.mkdir()
     with pytest.raises(ValueError):
         create_snapshot("../x", src)
+
+
+def test_help_names_the_real_backup_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from core import i18n, paths
+    from core.backup import backup_dir
+
+    data = tmp_path / ".var" / "app" / paths.FLATPAK_ID / "data"
+    monkeypatch.setenv("XDG_DATA_HOME", str(data))
+    shown = f"~/{backup_dir().relative_to(tmp_path)}/"
+    for lang in ("fr", "en"):
+        i18n.set_language(lang)
+        assert shown in i18n.t("saves_howto")
+    i18n.set_language("fr")
